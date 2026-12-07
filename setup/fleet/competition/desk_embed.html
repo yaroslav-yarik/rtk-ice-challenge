@@ -1,0 +1,133 @@
+<style>
+    body.rtk-odometry-open {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(270px, 30vw, 430px);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .rtk-odometry-open > #competition-header { grid-column: 1 / -1; }
+    #rtk-odometry-panel[hidden] { display: none; }
+    #rtk-odometry-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        border-inline-start: 1px solid var(--desk-line);
+        background: var(--desk-panel);
+    }
+
+    #rtk-odometry-panel iframe {
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 0;
+        border: 0;
+        pointer-events: none;
+    }
+
+    .rtk-odometry-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px;
+        color: var(--desk-text);
+        font: 500 13px/1.35 "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .rtk-odometry-button {
+        border: 1px solid var(--desk-line);
+        border-radius: 6px;
+        padding: 5px 8px;
+        min-height: 32px;
+        color: var(--desk-text);
+        background: var(--desk-button);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .rtk-odometry-button[aria-expanded=true] { border-color: var(--desk-accent); }
+    .rtk-odometry-button:focus-visible { outline: 2px solid var(--desk-accent); }
+    .rtk-odometry-button:disabled { opacity: .5; }
+    #rtk-odometry-feedback { flex: 1 1 100%; color: var(--desk-muted); }
+    #rtk-odometry-feedback:empty { display: none; }
+
+    @media (max-width: 760px) {
+        body.rtk-odometry-open {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr) min(36dvh, 300px);
+        }
+
+        #rtk-odometry-panel {
+            border-inline-start: 0;
+            border-top: 1px solid var(--desk-line);
+        }
+    }
+</style>
+
+<aside id="rtk-odometry-panel" aria-label="Одометрия" hidden>
+    <iframe title="Траектории колёс и лидара C1" tabindex="-1" inert data-src="odometry/?cockpit=1"></iframe>
+    <div class="rtk-odometry-actions">
+        <button id="rtk-odometry-start" class="rtk-odometry-button" type="button">Новый старт</button>
+        <button id="rtk-odometry-mark" class="rtk-odometry-button" type="button">Метка</button>
+        <span id="rtk-odometry-feedback" role="status"></span>
+    </div>
+</aside>
+
+<script>
+(() => {
+    const header = document.getElementById("competition-header");
+    const panel = document.getElementById("rtk-odometry-panel");
+    const feedback = document.getElementById("rtk-odometry-feedback");
+    const start = document.getElementById("rtk-odometry-start");
+    const mark = document.getElementById("rtk-odometry-mark");
+    const toggle = document.createElement("button");
+    toggle.className = "rtk-odometry-button";
+    toggle.type = "button";
+    toggle.textContent = "Одометрия";
+    toggle.setAttribute("aria-controls", panel.id);
+    header.insertBefore(toggle, document.getElementById("competition-state"));
+
+    let markNumber = 1;
+    const setOpen = (open) => {
+        panel.hidden = !open;
+        const frame = panel.querySelector("iframe");
+        if (open) frame.src = frame.dataset.src;
+        else frame.removeAttribute("src");
+        document.body.classList.toggle("rtk-odometry-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    for (const button of [toggle, start, mark]) {
+        button.addEventListener("mousedown", (event) => {
+            if (event.button === 0) event.preventDefault();
+        });
+    }
+
+    const act = async (action, data) => {
+        start.disabled = mark.disabled = true;
+        feedback.textContent = "";
+        try {
+            const response = await fetch("odometry/" + action, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data),
+                signal: AbortSignal.timeout(3500),
+            });
+            const result = await response.json();
+            feedback.textContent = result.message;
+            if (response.ok && result.ok) {
+                markNumber = action === "reset" ? 1 : markNumber + 1;
+            }
+        } catch {
+            feedback.textContent = "Панель одометрии не отвечает";
+        } finally {
+            start.disabled = mark.disabled = false;
+        }
+    };
+
+    toggle.addEventListener("click", () => setOpen(panel.hidden));
+    start.addEventListener("click", () => act("reset", {}));
+    mark.addEventListener("click", () => act("mark", {label: "Метка " + markNumber}));
+    setOpen(false);
+})();
+</script>

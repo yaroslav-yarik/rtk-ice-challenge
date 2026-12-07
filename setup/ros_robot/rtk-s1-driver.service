@@ -1,0 +1,24 @@
+[Unit]
+Description=RoboMaster ROS driver (wait for USB, initially disarmed)
+After=network-online.target rtk-c1.service
+Wants=rtk-c1.service rtk-c1-relay.service
+Conflicts=rtk-camera.service rtk-stand.service
+StartLimitIntervalSec=0
+
+[Service]
+User=rtk
+Environment=ROS_DOMAIN_ID=42
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/ros_robot/autoconnect.py'
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=20
+Restart=always
+RestartSec=5
+RestartPreventExitStatus=78
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

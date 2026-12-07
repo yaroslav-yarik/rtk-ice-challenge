@@ -1,0 +1,16 @@
+[Unit]
+Description=One-way S1 ROS telemetry export from domain 42 to 43
+After=network.target
+
+[Service]
+User=rtk
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/ros_robot/telemetry_relay.py'
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

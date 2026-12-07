@@ -1,0 +1,15 @@
+{
+  "calibrated": false,
+  "position_matrix": null,
+  "velocity_matrix": null,
+  "yaw_sign": null,
+  "yaw_scale": null,
+  "yaw_offset_rad": null,
+  "sdk_point_to_base_m": null,
+  "max_speed_mps": null,
+  "max_yaw_rate_rps": null,
+  "jump_slack_m": null,
+  "jump_slack_rad": null,
+  "pose_variances": null,
+  "twist_variances": null
+}

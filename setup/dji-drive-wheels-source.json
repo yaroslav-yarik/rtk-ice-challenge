@@ -1,0 +1,72 @@
+{
+  "repository": "https://github.com/dji-sdk/RoboMaster-SDK",
+  "revision": "ff6646e115ab125af3207a4ed3df42cc76c795b2",
+  "purpose": "Isolated official drive_wheels stand test; no full Robot.initialize",
+  "files": [
+    {
+      "path": "robomaster/__init__.py",
+      "sha256": "8e23db2b18097f696676e04838d837e64d3d0078ce3d44e17b01476833c2a8c1",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/__init__.py"
+    },
+    {
+      "path": "robomaster/action.py",
+      "sha256": "2b9ff3f26d4f28fd2b40e376740c4f799b93167c4572ed4a68a36deaf4c1fc39",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/action.py"
+    },
+    {
+      "path": "robomaster/algo.py",
+      "sha256": "5ad1b77f5c68f69d577aa4fe0c0c97e9247d39eab0863d05c7078547db34ac42",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/algo.py"
+    },
+    {
+      "path": "robomaster/battery.py",
+      "sha256": "3886f4de483af6d2ce31922fede5246923698d68020f90311c370408d6a0ee79",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/battery.py"
+    },
+    {
+      "path": "robomaster/chassis.py",
+      "sha256": "6eadd29f6a60fd99b711a58b26a0597ab0e654335750c9e52a06a819ff043bce",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/chassis.py"
+    },
+    {
+      "path": "robomaster/client.py",
+      "sha256": "214e4eccc38c74ab04db732c4d78ec9de74b08f2325e414f00f4edfc51aec4c1",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/client.py"
+    },
+    {
+      "path": "robomaster/config.py",
+      "sha256": "9433f7c6ef01848d8e30eeb98327a9c199213bc2e5aebd40498ecdd44eaf851b",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/config.py"
+    },
+    {
+      "path": "robomaster/conn.py",
+      "sha256": "ae05a94c17965d474738e28438e83dcbaa41d9df29688098e901b19fc8ae8820",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/conn.py"
+    },
+    {
+      "path": "robomaster/dds.py",
+      "sha256": "15fee7501517e24340993d4e1c7be040e634c22d0f287ba6f9dc50105cd1281d",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/dds.py"
+    },
+    {
+      "path": "robomaster/event.py",
+      "sha256": "6ff2c30ff0e7ef04320e93bce51894edc472060c91b322552d4d5604e2ba9f3c",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/event.py"
+    },
+    {
+      "path": "robomaster/module.py",
+      "sha256": "1db215ec5e48b4d454567e7380aa7fb8eaa22929a591c396d310385d3b70a057",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/module.py"
+    },
+    {
+      "path": "robomaster/protocol.py",
+      "sha256": "75a45687634de1d03e7cef881de7b9a193359e0b17ecf8d82952ce3443bd6bdd",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/protocol.py"
+    },
+    {
+      "path": "robomaster/util.py",
+      "sha256": "902fda6743172690e52f75b1ae56d0029b1385609f4720b956899f660097c76a",
+      "url": "https://raw.githubusercontent.com/dji-sdk/RoboMaster-SDK/ff6646e115ab125af3207a4ed3df42cc76c795b2/src/robomaster/util.py"
+    }
+  ]
+}

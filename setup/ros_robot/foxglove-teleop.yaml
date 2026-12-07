@@ -1,0 +1,10 @@
+foxglove_bridge:
+  ros__parameters:
+    address: 127.0.0.1
+    port: 8766
+    capabilities: [connectionGraph, clientPublish, services]
+    topic_whitelist: ["^/inspection/state$", "^/scan$", "^/s1/battery$", "^/s1/esc/rpm$", "^/s1/camera/video$", "^/vision/(preview/compressed|status)$", "^/s1/sdk/(position_m|attitude_deg|velocity_world_mps|velocity_body_mps|imu_raw)$", "^/diagnostics$", "^/teleop/cmd_vel$"]
+    client_topic_whitelist: ["^/teleop/cmd_vel$"]
+    service_whitelist: ["^/teleop/stop$", "^/camera/(status|record/start|record/stop|snapshot)$", "^/camera/view/(left|right|up|down|center|hold|follow|save|recall|status)$", "^/manipulator/(stop|status)$"]
+    param_whitelist: ["(?!)"]
+    num_threads: 2

@@ -1,0 +1,29 @@
+.hackathon { margin-top: 24px; scroll-margin-top: 16px; }
+.hackathon > summary { cursor: pointer; padding: 18px 24px; }
+.hackathon > summary h2 { display: inline; font-size: 1.16rem; }
+.hackathon-body { border-top: 1px solid var(--line); padding: 20px 24px; }
+.hackathon-tools, .hackathon-options {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px;
+}
+.hackathon-options { flex: 1; }
+.hackathon-options label { font-size: .85rem; }
+.hackathon-options select {
+    display: block; min-height: 42px; max-width: 100%; margin-top: 4px; padding: 6px 9px;
+    border-radius: 7px; border: 1px solid #43586a; background: #22313f; color: inherit; font: inherit;
+}
+.hackathon-mirror { display: flex; align-items: center; gap: 4px; min-height: 42px; }
+.hackathon-progress { padding-block: 15px 10px; }
+.hackathon-progress > p:first-child { font-weight: 650; }
+.hackathon-views { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+.hackathon-views figure { margin: 0; min-width: 0; }
+.hackathon-views figcaption { margin-bottom: 6px; color: var(--muted); font-size: .85rem; }
+.hackathon-views img {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain;
+    background: #10161d; border: 1px solid var(--line); border-radius: 8px;
+}
+#hackathon-map { aspect-ratio: 1; }
+#hackathon-console { width: 100%; height: clamp(530px, 74vh, 880px); border: 1px solid var(--line); border-radius: 8px; margin-top: 14px; }
+@media (max-width: 660px) {
+    .hackathon > summary, .hackathon-body { padding-inline: 14px; }
+    .hackathon-views { grid-template-columns: 1fr; }
+}

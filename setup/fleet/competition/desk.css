@@ -1,0 +1,462 @@
+:root {
+    color-scheme: dark;
+    --desk-bg: #111820;
+    --desk-panel: #17212b;
+    --desk-button: #243444;
+    --desk-line: #455566;
+    --desk-text: #f0f5fb;
+    --desk-muted: #bbc8d6;
+    --desk-accent: #80e5cb;
+}
+/* The team hub exposes diagnostics. Keep the editor toolbar out of an operator's workspace. */
+#root :is(header,[role="banner"]):has([data-testid="AddPanelButton"]) { display: none; }
+#root [data-testid="publish-button"], #root button[title="Settings"], #root button[title^="Show logs"] { display: none; }
+#desk-telemetry { font-variant-numeric: tabular-nums; }
+.competition-inspection { box-sizing: border-box; height: 100%; overflow: auto; padding: 10px 12px; color: var(--desk-text); font: 14px/1.45 "Inter", "Segoe UI", sans-serif; }
+.inspection-empty { margin: 0; color: var(--desk-muted); }
+.inspection-list { margin: 0; padding: 0; list-style: none; }
+.competition-inspection > :first-child + :is(.inspection-list,.inspection-empty) { margin-top: 8px; }
+.inspection-record + .inspection-record { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--desk-line); }
+.inspection-value { margin: 2px 0; }
+.city-signs-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 4px 12px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.city-signs-list span { color: var(--desk-muted); font-variant-numeric: tabular-nums; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--desk-bg);
+}
+
+body > #root {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+}
+
+#competition-header,
+.competition-controls {
+    color: var(--desk-text);
+    font: 500 13px/1.35 "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+#competition-header {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    min-height: 44px;
+    padding: 5px 12px;
+    background: var(--desk-panel);
+    border-bottom: 1px solid var(--desk-line);
+}
+
+#competition-header .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--desk-accent);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+#competition-header h1 {
+    margin: 0;
+    font-size: clamp(14px, 2.4vw, 18px);
+    line-height: 1.15;
+}
+
+#competition-header .board { color: var(--desk-muted); }
+
+#competition-state {
+    margin-inline-start: auto;
+    color: var(--desk-muted);
+    overflow-wrap: anywhere;
+}
+
+#competition-state[data-tone="online"] { color: var(--desk-accent); }
+#competition-state[data-tone="offline"] { color: #ffada9; }
+#competition-state[data-tone="waiting"] { color: #ffd18a; }
+
+.competition-controls {
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--desk-panel);
+}
+
+.competition-controls .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.competition-controls .speed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 6px;
+}
+
+.competition-controls .speed output {
+    color: var(--desk-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.competition-controls .speed input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    min-height: 20px;
+    margin: 0;
+    accent-color: var(--desk-accent);
+}
+
+.competition-controls :is(.media, .camera-view) {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.competition-controls .media {
+    padding-top: 4px;
+    border-top: 1px solid var(--desk-line);
+}
+
+.competition-controls .mapping-controls {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    padding-top: 4px;
+    border-top: 1px solid var(--desk-line);
+    overflow-wrap: anywhere;
+}
+
+.competition-controls .mapping-controls button {
+    min-height: 24px;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.competition-controls .mapping-controls .record-both {
+    background: #245c72;
+}
+
+.competition-controls .mapping-controls a {
+    color: #a7d9ef;
+    align-self: center;
+}
+
+.competition-controls .mapping-controls canvas {
+    width: 100%;
+    height: 110px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    border-radius: 3px;
+    background: var(--desk-button);
+}
+
+.competition-controls .camera-directions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.competition-controls .media button {
+    min-height: 24px;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.competition-controls .media .camera-directions button {
+    padding-inline: 2px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.competition-controls .camera-key-hint {
+    margin-inline-start: 4px;
+    color: var(--desk-accent);
+    font: 700 10px/1 monospace;
+}
+
+[data-role="city"] .competition-controls .camera-directions button {
+    display: grid;
+    justify-items: center;
+    line-height: 1;
+    gap: 2px;
+}
+
+.competition-controls .camera-directions .camera-key-hint { margin: 0; }
+
+.competition-controls .camera-mode {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--desk-muted);
+    font-size: 12px;
+}
+
+.competition-controls .camera-mode .selected { color: var(--desk-text); }
+
+.competition-controls .media .camera-switch {
+    position: relative;
+    width: 36px;
+    height: 24px;
+    padding: 0;
+    border-radius: 12px;
+}
+
+.competition-controls .camera-switch::before {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--desk-accent);
+    content: "";
+}
+
+.competition-controls .camera-switch[aria-checked="true"]::before { transform: translateX(12px); }
+.competition-controls .drive-keys {
+    display: grid;
+    gap: 2px;
+    color: var(--desk-muted);
+}
+
+[data-role="snow"] .competition-controls :is(.camera-view, .media) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+[data-role="snow"] .competition-controls .media {
+    padding-top: 0;
+    border-top: 0;
+}
+
+[data-role="snow"] .competition-controls .camera-directions {
+    grid-template-columns: repeat(4, 34px);
+    gap: 2px;
+}
+
+[data-role="snow"] .competition-controls .camera-directions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+[data-role="snow"] .competition-controls .media button {
+    min-height: 21px;
+    padding: 1px 5px;
+    font-size: 11px;
+}
+
+[data-role="snow"] .competition-controls .media .camera-switch { height: 21px; padding: 0; }
+[data-role="snow"] .competition-controls .media .camera-switch::before { top: 3px; }
+
+.competition-controls button {
+    max-width: 100%;
+    min-height: 32px;
+    border: 1px solid var(--desk-line);
+    border-radius: 5px;
+    padding: 4px 8px;
+    background: var(--desk-button);
+    color: var(--desk-text);
+    font: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.competition-controls button:hover:not(:disabled) { background: #32485b; }
+
+.competition-controls button:is(.stop, .danger, [data-action="stop"]) {
+    border-color: #ff858a;
+    background: #9f2d3b;
+    color: #fff;
+    font-weight: 750;
+}
+
+.competition-controls button:is(.stop, .danger, [data-action="stop"]):hover:not(:disabled) {
+    background: #bc3442;
+}
+
+.competition-controls button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#competition-header :focus-visible,
+.competition-controls :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    #competition-header { gap: 2px 9px; padding-inline: 8px; }
+    #competition-state { flex-basis: 100%; margin-inline-start: 0; }
+}
+
+.competition-field {
+  --field-edge: #b6d6d3;
+  color: inherit;
+  display: grid;
+  gap: .55rem;
+  align-content: start;
+  justify-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  scrollbar-gutter: stable;
+  grid-template-columns: min(42%, 150px) minmax(0, 1fr);
+  overflow: auto;
+  padding: .5rem .65rem;
+  font: 14px/1.35 "Segoe UI", sans-serif;
+}
+.competition-field-controls {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+}
+.competition-field-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.competition-field-toolbar button,
+.competition-field-toolbar select {
+  border: 1px solid var(--field-edge);
+  border-radius: .35rem;
+  color: #e8f4f3;
+  background: #19322f;
+  padding: .3rem .55rem;
+}
+.competition-field-toolbar button:disabled {
+  opacity: .5;
+}
+.competition-field-script {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+}
+.competition-field-script :is(input,textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+.competition-field-script textarea {
+  resize: vertical;
+}
+.competition-field-toolbar :is(button,select) {
+  max-width: 100%;
+}
+.competition-field-approaches {
+  border: 1px solid var(--field-edge);
+  border-radius: .35rem;
+  display: grid;
+  gap: .3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  min-width: 0;
+  padding: .3rem;
+}
+.competition-field-approaches label {
+  align-items: center;
+  display: flex;
+  gap: .25rem;
+}
+.competition-field-approaches input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+.competition-field-approaches small {
+  grid-column: 1 / -1;
+}
+.competition-field-speed {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+.competition-field-speed input {
+  width: 6rem;
+  accent-color: #9bfcbb;
+}
+.competition-field-speed output {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.competition-field-board {
+  width: min(100%, 100cqh - 1rem);
+  aspect-ratio: 1;
+  background: #294d4b;
+  border: 3px solid var(--field-edge);
+  box-sizing: border-box;
+  position: relative;
+}
+.competition-field-grid {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  height: 100%;
+}
+.competition-field-grid > div {
+  text-align: left;
+  background: transparent;
+  border: 1px solid #799e9a80;
+  color: #f0fffc;
+  padding: .18rem .3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+.competition-field-toolbar button:focus-visible {
+  outline: 2px solid #d5faff;
+  outline-offset: -2px;
+}
+.competition-field-valve {
+  font-size: 1.15rem;
+  font-weight: 700;
+  align-self: center;
+  color: #ff6d66;
+}
+.competition-field-board canvas {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.competition-field-caption {
+  margin: 0;
+  font-size: .88rem;
+}
+
+html[data-role="snow"] #rtk-camera-freshness,
+html[data-role="snow"] aside[aria-label="Дальности лидара по направлению шасси"] {
+  display: none;
+}

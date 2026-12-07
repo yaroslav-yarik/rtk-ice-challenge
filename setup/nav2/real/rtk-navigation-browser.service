@@ -1,0 +1,15 @@
+[Unit]
+Description=Local navigation WebSocket for the operator in ROS domain 43
+After=network.target
+Conflicts=rtk-nav2-bridge.service rtk-teleop-bridge.service
+
+[Service]
+User=rtk
+Environment=ROS_DOMAIN_ID=43
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec ros2 run foxglove_bridge foxglove_bridge --ros-args --params-file /home/rtk/rtkbot/nav2/real/navigation-bridge.yaml'
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true

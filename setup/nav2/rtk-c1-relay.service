@@ -1,0 +1,17 @@
+[Unit]
+Description=One-way real C1 scan export from ROS domain 42 to simulation domain 43
+After=rtk-c1.service
+
+[Service]
+Type=simple
+User=rtk
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/nav2/c1_relay.py'
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

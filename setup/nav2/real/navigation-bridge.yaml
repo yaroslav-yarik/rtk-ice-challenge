@@ -1,0 +1,10 @@
+/**:
+  ros__parameters:
+    address: 127.0.0.1
+    port: 8784
+    capabilities: [connectionGraph, clientPublish, services]
+    topic_whitelist: ["^/mapping/map$", "^/navigation/(status|diagnostic_mode|map|path|scan|grid|goal_pose)$", "^/tf(_static)?$", "^/inspection/state$", "^/vision/(preview/compressed|status)$", "^/s1/(battery|esc/rpm|camera/(video|preview)|sdk/(imu_raw|position_m|attitude_deg|velocity_world_mps|velocity_body_mps))$", "^/diagnostics$", "^/teleop/cmd_vel$"]
+    client_topic_whitelist: ["^/teleop/cmd_vel$", "^/navigation/(goal_pose|diagnostic_goal|lease)$"]
+    service_whitelist: ["^/camera/view/(left|right|up|down|center|hold|follow|save|recall|status)$", "^/mapping/(start|finish|reset|status)$", "^/competition/(city|snow)/start$", "^/navigation/(keepalive|start|stop|reset_start)$", "^/teleop/stop$", "^/inspection/reset$", "^/camera/(status|record/start|record/stop|snapshot)$", "^/manipulator/(stop|status)$"]
+    param_whitelist: ["(?!)"]
+    num_threads: 2

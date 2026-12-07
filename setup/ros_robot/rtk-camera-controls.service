@@ -1,0 +1,21 @@
+[Unit]
+Description=ROS camera recording and snapshots (no SDK or motion)
+After=rtk-s1-video.service
+
+[Service]
+User=rtk
+Group=www-data
+Environment=ROS_DOMAIN_ID=43
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/ros_robot/camera_control.py'
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=45
+Restart=on-failure
+UMask=0027
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

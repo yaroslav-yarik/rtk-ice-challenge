@@ -1,0 +1,12 @@
+{
+  "id": "pi-1",
+  "label": "Снежный робот",
+  "board": "Raspberry Pi",
+  "hostname": "snow-pi",
+  "hosts": [
+    "snow-pi.local"
+  ],
+  "user": "rtk",
+  "host_key_alias": "snow-pi",
+  "known_hosts": "snow-pi.known_hosts"
+}

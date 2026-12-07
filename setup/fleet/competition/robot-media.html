@@ -1,0 +1,203 @@
+<style>
+#robot-media { width:min(440px,90vw); border:1px solid var(--desk-line);
+  border-radius:12px; background:var(--desk-panel); color:var(--desk-text); padding:16px;
+  font:14px/1.4 "Segoe UI",sans-serif; }
+#robot-media::backdrop { background:#091018b5; }
+#robot-media header, #robot-media .media-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#robot-media header { justify-content:space-between; }
+#robot-media h2 { margin:0; font-size:18px; }
+#robot-media .media-row { margin:14px 0; }
+#robot-media #robot-media-result { min-height:1.4em; margin-bottom:0; color:var(--desk-muted); }
+#robot-media #robot-media-status { color:var(--desk-muted); }
+#robot-media select { max-width:100%; min-width:0; }
+#robot-media audio { width:100%; height:34px; }
+</style>
+<dialog id="robot-media" aria-labelledby="robot-media-title">
+  <header><h2 id="robot-media-title">Подсветка и звук DJI</h2><button type="button" class="rtk-odometry-button" id="robot-media-close">Закрыть</button></header>
+  <p id="robot-media-status" role="status">Проверяю связь с DJI…</p>
+  <div class="media-row">
+    <label for="dji-color">Цвет подсветки</label>
+    <input id="dji-color" type="color" value="#ffffff">
+    <button class="rtk-odometry-button" type="button" id="dji-led-on" disabled>Применить</button>
+    <button class="rtk-odometry-button" type="button" id="dji-led-off" disabled>Выключить</button>
+  </div>
+  <div class="media-row">
+    <button class="rtk-odometry-button" type="button" id="dji-record">Записать с микрофона</button>
+    <button class="rtk-odometry-button" type="button" id="dji-record-stop" disabled>Остановить запись</button>
+  </div>
+  <div class="media-row">
+    <label for="dji-recordings">Запись</label>
+    <select id="dji-recordings"><option value="">Записей пока нет</option></select>
+    <button class="rtk-odometry-button" type="button" id="dji-play" disabled>На роботе</button>
+  </div>
+  <audio id="dji-preview" controls aria-label="Прослушать на ноутбуке" hidden></audio>
+  <p id="robot-media-result" role="status"></p>
+</dialog>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const dialog = byId('robot-media');
+  const record = byId('dji-record'), stop = byId('dji-record-stop');
+  const list = byId('dji-recordings'), play = byId('dji-play'), preview = byId('dji-preview');
+  const result = byId('robot-media-result');
+  const clips = new Map();
+  const ledOn = byId('dji-led-on'), ledOff = byId('dji-led-off');
+  const status = byId('robot-media-status');
+  let db, recorder, timer, previewUrl, pollTimer;
+  let ready = false, sending = false, requestPending = false;
+  function refreshActions() {
+    ledOn.disabled = ledOff.disabled = !ready || sending;
+    play.disabled = !ready || sending || !list.value;
+  }
+  async function checkConnection() {
+    if (requestPending || !dialog.open) return;
+    requestPending = true;
+    try {
+      const response = await fetch('robot-media/status', {cache:'no-store',signal:AbortSignal.timeout(2500)});
+      ready = response.ok && (await response.json()).ready === true;
+    } catch { ready = false; }
+    finally { requestPending = false; }
+    const message = ready ? 'DJI на связи' : 'DJI отключён · запись и прослушивание на ноутбуке доступны';
+    if (status.textContent !== message) status.textContent = message;
+    refreshActions();
+  }
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rtk-odometry-button';
+  toggle.textContent = 'Подсветка и звук';
+  toggle.setAttribute('aria-haspopup','dialog');
+  byId('competition-header').insertBefore(toggle, byId('competition-state'));
+  toggle.onclick = () => {
+    dialog.showModal();
+    void checkConnection();
+    pollTimer = setInterval(checkConnection, 2500);
+  };
+  byId('robot-media-close').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    clearInterval(pollTimer);
+    if (recorder?.state === 'recording') recorder.stop();
+    preview.pause();
+  });
+
+  const open = indexedDB.open('rtk-dji-clips', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('clips', {keyPath:'id'});
+  open.onsuccess = () => {
+    db = open.result;
+    const all = db.transaction('clips').objectStore('clips').getAll();
+    all.onsuccess = () => {
+      for (const clip of all.result) clips.set(clip.id, clip);
+      refresh(list.value);
+    };
+  };
+  open.onerror = () => result.textContent = 'Записи будут доступны до закрытия страницы.';
+  function refresh(id) {
+    list.replaceChildren(new Option(clips.size ? 'Выбери запись' : 'Записей пока нет', ''));
+    for (const clip of [...clips.values()].reverse()) list.add(new Option(clip.name, clip.id));
+    list.value = clips.has(id) ? id : '';
+    list.onchange();
+  }
+  list.onchange = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    const clip = clips.get(list.value);
+    preview.hidden = !clip;
+    refreshActions();
+    if (clip) {
+      previewUrl = URL.createObjectURL(clip.wav);
+      preview.src = previewUrl;
+    } else {
+      preview.removeAttribute('src');
+    }
+  };
+
+  function encodeWav(samples) {
+    const bytes = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(bytes);
+    const tag = (offset, value) => [...value].forEach((letter, i) => view.setUint8(offset+i, letter.charCodeAt(0)));
+    tag(0,'RIFF'); view.setUint32(4,bytes.byteLength-8,true); tag(8,'WAVE');
+    tag(12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true);
+    view.setUint16(22,1,true); view.setUint32(24,48000,true);
+    view.setUint32(28,96000,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+    tag(36,'data'); view.setUint32(40,samples.length*2,true);
+    samples.forEach((value,i) => {
+      const sample = Math.max(-1, Math.min(1, value));
+      view.setInt16(44 + 2*i, Math.round(sample * (sample < 0 ? 32768 : 32767)),true);
+    });
+    return new Blob([bytes],{type:'audio/wav'});
+  }
+  async function saveClip(parts, type) {
+    const audio = new AudioContext();
+    let decoded;
+    try {
+      decoded = await audio.decodeAudioData(await new Blob(parts,{type}).arrayBuffer());
+    } finally { await audio.close(); }
+    const frames = Math.min(15*48000, Math.round(decoded.duration*48000));
+    if (!frames) throw new Error('В записи нет звука.');
+    const render = new OfflineAudioContext(1,frames,48000);
+    const source = render.createBufferSource();
+    source.buffer = decoded;
+    source.connect(render.destination);
+    source.start();
+    const wav = encodeWav((await render.startRendering()).getChannelData(0));
+    const clip = {id:crypto.randomUUID(), name:new Date().toLocaleString('ru-RU'), wav};
+    clips.set(clip.id, clip);
+    refresh(clip.id);
+    if (!db) return 'Запись готова до закрытия страницы.';
+    return new Promise(resolve => {
+      const tx = db.transaction('clips','readwrite');
+      tx.objectStore('clips').put(clip);
+      tx.oncomplete = () => resolve('Запись сохранена.');
+      tx.onabort = tx.onerror = () => resolve('Недостаточно места. Запись доступна до закрытия страницы.');
+    });
+  }
+
+  record.onclick = async () => {
+    record.disabled = true;
+    let stream;
+    try {
+      result.textContent = 'Запрашиваю доступ к микрофону…';
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if (!dialog.open) { stream.getTracks().forEach(track => track.stop()); record.disabled = false; return; }
+      recorder = new MediaRecorder(stream);
+      const parts = [];
+      recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        clearTimeout(timer);
+        stop.disabled = true;
+        try { result.textContent = await saveClip(parts,recorder.mimeType); }
+        catch (error) { result.textContent = 'Ошибка записи: ' + error.message; }
+        finally { record.disabled = false; }
+      };
+      recorder.start();
+      stop.disabled = false;
+      result.textContent = 'Идёт запись · до 15 секунд';
+      timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); },15000);
+    } catch (error) {
+      stream?.getTracks().forEach(track => track.stop());
+      record.disabled = false;
+      result.textContent = 'Микрофон недоступен: ' + error.message;
+    }
+  };
+  stop.onclick = () => { if (recorder?.state === 'recording') recorder.stop(); };
+
+  async function send(path,body,type) {
+    if (!ready || sending) return;
+    sending = true;
+    refreshActions();
+    result.textContent = 'Отправляю на DJI…';
+    try {
+      const response = await fetch('robot-media/' + path,{
+        method:'POST', headers:{'Content-Type':type}, body, signal:AbortSignal.timeout(12000),
+      });
+      result.textContent = (await response.json()).message;
+    } catch (error) { result.textContent = 'Нет ответа от DJI: ' + error.message; }
+    finally { sending = false; refreshActions(); void checkConnection(); }
+  }
+  ledOn.onclick = () => send('led',byId('dji-color').value.slice(1),'text/plain');
+  ledOff.onclick = () => send('led','000000','text/plain');
+  play.onclick = () => {
+    const clip = clips.get(list.value);
+    if (clip) void send('play',clip.wav,'audio/wav');
+  };
+})();
+</script>

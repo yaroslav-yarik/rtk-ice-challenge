@@ -1,0 +1,18 @@
+[Unit]
+Description=Passive inspection result display state, no robot control
+After=network-online.target
+
+[Service]
+User=rtk
+Environment=ROS_DOMAIN_ID=43
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/ros_robot/inspection_state.py --state /home/rtk/rtkbot/private/inspection-report/state.json'
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

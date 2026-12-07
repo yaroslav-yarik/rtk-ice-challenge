@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Кубок РТК · Пульт команды</title>
+    <link rel="stylesheet" href="/fleet.css">
+    <link rel="stylesheet" href="/hackathon.css">
+    <script src="/fleet.js" defer></script>
+    <script src="/hackathon.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <p class="brand">Кубок РТК <span>Финал</span></p>
+            <div class="topbar-actions">
+                <a id="archive" class="archive-link" hidden>Архив Архангельска</a>
+                <a id="hackathon-link" class="archive-link" href="#hackathon">Тренажёр хакатонов</a>
+                <p id="connection" class="connection" role="status" data-state="waiting">Подключение к панели</p>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="heading">
+            <h1>Пульт команды</h1>
+            <div class="fleet-actions">
+                <p id="fleet-count"></p>
+                <button id="open-connection" class="secondary" type="button" hidden>Адреса плат (SSH)</button>
+                <button id="open-assignment" class="secondary" type="button" hidden>Какая плата в каком роботе</button>
+            </div>
+        </div>
+        <nav id="field-desks" class="field-desks" aria-label="Полевые пульты" hidden></nav>
+        <p id="empty" class="empty" role="status">Проверяем связь с роботами…</p>
+        <div id="robots" class="robots" role="group" aria-label="Выбор робота" hidden></div>
+        <p id="action-message" class="action-message" role="status" hidden></p>
+        <section id="robot-panel" class="panel" aria-labelledby="robot-title" hidden>
+            <div class="panel-header">
+                <div>
+                    <p id="robot-location" class="location"></p>
+                    <h2 id="robot-title"></h2>
+                    <p id="robot-board" class="detail"></p>
+                    <p id="robot-detail" class="detail"></p>
+                    <p id="robot-endpoint" class="detail endpoint"></p>
+                </div>
+                <div class="operator-actions">
+                    <a id="desk-city" class="primary" target="_blank" rel="noopener noreferrer" hidden>Открыть «Мегаполис»</a>
+                    <a id="desk-snow" class="primary" target="_blank" rel="noopener noreferrer" hidden>Открыть «Ледяной вызов»</a>
+                    <button id="poweroff" class="danger" type="button">Выключить плату</button>
+                </div>
+            </div>
+            <details class="panel-body">
+                <summary>Диагностика и обслуживание</summary>
+                <h3 class="service-heading">Перезапуск оборудования</h3>
+                <p id="component-note" class="detail"></p>
+                <ul id="services" class="services" aria-label="Группы перезапуска"></ul>
+                <div class="operator-actions service-links">
+                    <button id="manual" class="secondary" type="button">Сервисный пульт</button>
+                </div>
+                <details id="hardware-panel" class="hardware" hidden>
+                    <summary>Подключение и запуск DJI</summary>
+                    <dl class="hardware-status">
+                        <div>
+                            <dt>USB DJI</dt>
+                            <dd id="dji-usb-status"></dd>
+                        </div>
+                        <div>
+                            <dt>Проверка часов перед запуском</dt>
+                            <dd id="clock-status"></dd>
+                        </div>
+                        <div>
+                            <dt>Служба драйвера DJI</dt>
+                            <dd id="driver-status"></dd>
+                        </div>
+                    </dl>
+                </details>
+            </details>
+        </section>
+        <details id="hackathon" class="panel hackathon">
+            <summary><h2>Тренажёр хакатонов</h2></summary>
+            <div class="hackathon-body">
+                <button id="hackathon-start" class="primary" type="button">Запустить тренажёр</button>
+                <p id="hackathon-status" class="detail" role="status"></p>
+                <div id="hackathon-session" hidden>
+                    <div class="hackathon-tools">
+                        <div id="hackathon-setup" class="hackathon-options">
+                            <label>Поле
+                                <select id="hackathon-mode">
+                                    <option value="city">Мегаполис</option>
+                                    <option value="snow">Ледяной вызов</option>
+                                </select>
+                            </label>
+                            <label class="hackathon-mirror"><input id="hackathon-mirrored" type="checkbox"> Зеркальная схема</label>
+                            <label>Стартовая позиция<select id="hackathon-position"></select></label>
+                            <button id="hackathon-reset" class="secondary" type="button">Применить и на старт</button>
+                        </div>
+                        <button id="hackathon-drive" class="primary" type="button">Рулить в Lichtblick</button>
+                        <button id="hackathon-back" class="secondary" type="button" hidden>К просмотру поля</button>
+                    </div>
+                    <div id="hackathon-preview">
+                        <div class="hackathon-progress">
+                            <p id="hackathon-progress"></p>
+                            <p id="hackathon-message" class="detail" role="status"></p>
+                        </div>
+                        <div class="hackathon-views">
+                            <figure><figcaption>Камера робота</figcaption><img id="hackathon-camera" alt="Вид с камеры робота"></figure>
+                            <figure><figcaption>Поле сверху</figcaption><img id="hackathon-map" alt="План поля и положение робота"></figure>
+                        </div>
+                    </div>
+                    <iframe id="hackathon-console" title="Локальный Lichtblick · управление тренажёром"
+                            sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
+                </div>
+            </div>
+        </details>
+    </main>
+    <dialog id="board-dialog" aria-labelledby="board-dialog-title">
+        <h2 id="board-dialog-title">Адреса плат (SSH)</h2>
+        <p class="detail">Здесь задаются адреса и логин физической платы. Выбор платы в этом окне показывает её настройки.</p>
+        <div class="dialog-fields">
+            <label>Плата<select id="board-choice"></select></label>
+            <p id="board-connection-state" class="detail" role="status"></p>
+            <div class="board-identity">
+                <label>Имя машины<input id="board-hostname" type="text" maxlength="127" autocomplete="off" spellcheck="false"></label>
+                <label>Пользователь SSH<input id="board-user" type="text" maxlength="127" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <label>Адреса SSH
+                <textarea id="board-hosts" rows="3" maxlength="3050" autocomplete="off" spellcheck="false" aria-describedby="board-hosts-hint"></textarea>
+            </label>
+            <p id="board-hosts-hint" class="detail">По одному IP-адресу или имени на строку, в порядке подключения.</p>
+            <p id="board-pin" class="detail"></p>
+            <p id="board-pin-hint" class="detail">Для новой платы сначала сверь ключ SSH через доверенный источник и внеси его в known_hosts под указанным именем.</p>
+        </div>
+        <p id="board-error" class="dialog-error" role="status"></p>
+        <div class="dialog-actions">
+            <button id="cancel-board" class="secondary" type="button">Отмена</button>
+            <button id="save-board" class="primary" type="button">Сохранить</button>
+        </div>
+    </dialog>
+    <dialog id="assignment-dialog" aria-labelledby="assignment-title">
+        <h2 id="assignment-title">Какая плата в каком роботе</h2>
+        <p class="detail">Привяжи физическую плату к одному из трёх номеров роботов.</p>
+        <p class="detail">Перед заменой останови роботов, заверши маршруты и записи. Закрой старые вкладки живых пультов.</p>
+        <div id="assignment-slots" class="dialog-fields"></div>
+        <p id="assignment-error" class="dialog-error" role="status"></p>
+        <div class="dialog-actions">
+            <button id="cancel-assignment" class="secondary" type="button" autofocus>Отмена</button>
+            <button id="confirm-assignment" class="primary" type="button">Сохранить</button>
+        </div>
+    </dialog>
+    <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-target restart-components restart-impact">
+        <h2 id="restart-title">Перезапуск оборудования</h2>
+        <p id="restart-target" class="restart-target"></p>
+        <p id="restart-components" class="detail"></p>
+        <p id="restart-impact" class="detail"></p>
+        <div class="dialog-actions">
+            <button id="cancel-restart" class="secondary" type="button" autofocus>Отмена</button>
+            <button id="confirm-restart" class="danger" type="button">Перезапустить</button>
+        </div>
+    </dialog>
+</body>
+</html>

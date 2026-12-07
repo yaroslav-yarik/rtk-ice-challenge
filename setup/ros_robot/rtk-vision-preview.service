@@ -1,0 +1,22 @@
+[Unit]
+Description=Passive YOLO detect/OBB model preview
+After=rtk-s1-video.service
+PartOf=rtk-s1-video.service
+
+[Service]
+User=rtk
+Environment=ROS_DOMAIN_ID=43
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec /home/rtk/rtkbot/private/vision-venv/bin/python /home/rtk/rtkbot/ros_robot/vision_preview.py /home/rtk/rtkbot/private/models/yolo11n-20261030-480.onnx --readers-dir /home/rtk/rtkbot/vision_readers --letter-model /home/rtk/rtkbot/private/models/letters-rus-ABV-v2.json'
+Nice=10
+CPUQuota=150%
+MemoryMax=700M
+KillSignal=SIGINT
+TimeoutStopSec=10
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=rtk-s1-video.service

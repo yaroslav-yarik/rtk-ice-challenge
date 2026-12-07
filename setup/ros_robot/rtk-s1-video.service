@@ -1,0 +1,21 @@
+[Unit]
+Description=S1 original H264 to ROS, no pixel decoding or encoding
+Requires=rtk-s1-driver.service
+After=rtk-s1-driver.service
+PartOf=rtk-s1-driver.service
+
+[Service]
+User=rtk
+Environment=ROS_DOMAIN_ID=43
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 /home/rtk/rtkbot/ros_robot/video.py'
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+Nice=5
+
+[Install]
+WantedBy=rtk-s1-driver.service

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ледяной вызов · Зрение</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #10191e; color: #e9f4f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1440px; margin: auto; padding: 28px clamp(14px, 4vw, 56px); }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  h1 { font-size: clamp(24px, 4vw, 38px); margin: 0; letter-spacing: -.035em; }
+  h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .muted, #time { color: #abc0c3; font-size: 13px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); gap: 18px; }
+  .stage { position: relative; aspect-ratio: 16 / 9; background: #080d10; border-radius: 12px 12px 0 0; overflow: hidden; }
+  .stage video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .stage canvas { display: block; width: 100%; height: auto; }
+  .transport, .samples, .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .transport { padding: 10px 12px; background: #1b2a31; border-radius: 0 0 12px 12px; }
+  #seek { flex: 1 1 160px; min-width: 100px; }
+  .samples { margin-top: 16px; }
+  button { font: inherit; font-size: 13px; color: inherit; background: #263a42; border: 1px solid #405862; border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+  button:hover, button:focus-visible { background: #365761; }
+  button[aria-pressed=false] { opacity: .48; }
+  input { accent-color: #75e1dd; }
+  aside { background: #19272e; border: 1px solid #30454c; border-radius: 12px; padding: 14px; align-self: start; }
+  .filters { margin: 10px 0 16px; }
+  #objects { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+  #objects li button { width: 100%; text-align: left; background: #21323a; border-left: 4px solid var(--tone); }
+  #objects li button[aria-current=true] { background: #395a63; }
+  #status { min-height: 1.4em; margin: 10px 0 0; }
+  @media(max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <header><h1>Ледяной вызов</h1><span class="muted">Запись Raspberry Pi · 2 декабря · 640 × 360</span></header>
+  <div class="layout">
+    <section aria-label="Запись с наложением результатов">
+      <div class="stage">
+        <video id="video" src="/video.mp4" preload="metadata" playsinline muted></video>
+        <canvas id="overlay" width="640" height="360" aria-hidden="true"></canvas>
+      </div>
+      <div class="transport">
+        <button id="play" type="button">Смотреть</button>
+        <input id="seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Позиция видео">
+        <output id="time">0:00 / 0:00</output>
+      </div>
+      <nav class="samples" id="samples" aria-label="Примеры распознавания"></nav>
+    </section>
+    <aside>
+      <h2>Показывать на кадре</h2>
+      <div class="filters" id="filters"></div>
+      <h2>Объекты в кадре</h2>
+      <ul id="objects"></ul>
+      <p class="muted" id="status" role="status">Загрузка распознавания…</p>
+    </aside>
+  </div>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const canvas = $('overlay');
+  const ctx = canvas.getContext('2d');
+  const types = {
+    valve: ['Вентиль', '#ff805b'], animal: ['Животное', '#ffd46d'], assembly: ['Арматура', '#93b0fa'],
+    gauge: ['Манометр', '#76e5a1'], nameplate: ['Табличка', '#e8a4ff'], aruco: ['ArUco', '#6ce5e4'],
+  };
+  const enabled = new Set(Object.keys(types));
+  let samples = [];
+  let current = null;
+  let selected = -1;
+  let visible = [];
+
+  function button(label, action, container) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.textContent = label;
+    node.addEventListener('click', action);
+    container.append(node);
+    return node;
+  }
+  for (const [kind, [label, colour]] of Object.entries(types)) {
+    const toggle = button(label, () => {
+      if (enabled.has(kind)) enabled.delete(kind); else enabled.add(kind);
+      toggle.ariaPressed = String(enabled.has(kind));
+      draw();
+    }, $('filters'));
+    toggle.ariaPressed = 'true';
+    toggle.style.borderColor = colour;
+  }
+
+  function clock(time) {
+    const seconds = Math.floor(Number.isFinite(time) ? time : 0);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+  function nearest(time) {
+    let start = 0, end = samples.length - 1;
+    while (start < end) {
+      const mid = Math.floor((start + end) / 2);
+      if (samples[mid].time < time) start = mid + 1; else end = mid;
+    }
+    const a = samples[start - 1], b = samples[start];
+    const sample = a && time - a.time < Math.abs(b.time - time) ? a : b;
+    return sample && Math.abs(sample.time - time) <= .34 ? sample : null;
+  }
+  function label({ name, value, reason, diagnostics }) {
+    if (name === 'gauge' && reason === 'boundary' &&
+        diagnostics?.candidates?.length === 1 && diagnostics.candidates[0].boundary_arrow_verified === true) {
+      return 'Манометр · между красным и зелёным';
+    }
+    if (!value) return types[name][0];
+    if (name === 'animal') return value.species === 'wolf' ? 'Волк' : 'Олень';
+    if (name === 'gauge') return value.sector === 'red' ? 'Манометр · красный' : 'Манометр · зелёный';
+    if (name === 'nameplate') return `Табличка ${value.code}`;
+    if (name === 'aruco') return `ArUco ${value.id}`;
+    return types[name][0];
+  }
+  function cross(x, y, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x - radius, y); ctx.lineTo(x + radius, y);
+    ctx.moveTo(x, y - radius); ctx.lineTo(x, y + radius);
+    ctx.stroke();
+  }
+  function distinct(objects) {
+    const accepted = [];
+    objects.forEach((object, index) => {
+      const [x1, y1, x2, y2] = object.box_xyxy;
+      const area = (x2-x1)*(y2-y1);
+      const duplicate = accepted.some(({ object: prior }) => {
+        if (prior.name !== object.name) return false;
+        const [a, b, c, d] = prior.box_xyxy;
+        const overlap = Math.max(0, Math.min(x2,c)-Math.max(x1,a)) * Math.max(0, Math.min(y2,d)-Math.max(y1,b));
+        const centers = [prior.value?.center_px, object.value?.center_px];
+        return overlap / (area + (c-a)*(d-b) - overlap) > .65 ||
+          (centers.every(Boolean) && Math.hypot(centers[0][0]-centers[1][0], centers[0][1]-centers[1][1]) < 5);
+      });
+      if (!duplicate) accepted.push({ object, index });
+    });
+    return accepted;
+  }
+  function paint() {
+    if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.seeking) return;
+    // Keep the frame and annotations on one surface through viewport and zoom changes.
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.font = '12px system-ui';
+    ctx.textBaseline = 'top';
+    for (const { object, index } of visible) {
+      const [x1, y1, x2, y2] = object.box_xyxy;
+      const colour = types[object.name][1];
+      const text = label(object);
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = index === selected ? 2.5 : 1.25;
+      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      ctx.fillStyle = '#10191eee';
+      const ty = Math.max(0, y1 - 17);
+      ctx.fillRect(x1, ty, ctx.measureText(text).width + 8, 17);
+      ctx.fillStyle = colour;
+      ctx.fillText(text, x1 + 4, ty + 1);
+      const center = object.value?.center_px;
+      if (center) cross(...center, 5);
+      if (center && selected === index) {
+        const x = canvas.width / 2, y = canvas.height / 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...center); ctx.stroke();
+        ctx.setLineDash([]);
+        cross(x, y, 7);
+      }
+    }
+  }
+  function draw() {
+    visible = distinct(current?.objects ?? [])
+      .filter(({ object }) => enabled.has(object.name));
+    if (selected !== -1 && !visible.some(({ index }) => index === selected)) selected = -1;
+    paint();
+    $('objects').replaceChildren();
+    $('status').textContent = samples.length ? (visible.length ? '' : 'На этом кадре нет выбранных объектов') : 'Загрузка распознавания…';
+    for (const { object, index } of visible) {
+      const { name, value } = object;
+      const center = value?.center_px;
+      const row = document.createElement('li');
+      $('objects').append(row);
+      let details = center ? ` · ${Math.round(center[0])}, ${Math.round(center[1])} px` : '';
+      if (center && selected === index) details += ` · Δ ${Math.round(center[0]-canvas.width/2)}, ${Math.round(center[1]-canvas.height/2)} px`;
+      const item = button(label(object) + details, () => {
+        selected = selected === index ? -1 : index;
+        draw();
+        $('objects').querySelectorAll('button')[visible.findIndex((entry) => entry.index === index)]?.focus();
+      }, row);
+      item.ariaCurrent = String(selected === index);
+      item.style.setProperty('--tone', types[name][1]);
+    }
+  }
+  function tick() {
+    $('seek').value = video.currentTime;
+    $('time').value = `${clock(video.currentTime)} / ${clock(video.duration)}`;
+    if (!samples.length) return;
+    const next = nearest(video.currentTime);
+    if (next === current) return;
+    current = next;
+    selected = -1;
+    draw();
+  }
+  function jump(sample, matches) {
+    video.pause();
+    video.currentTime = sample.time;
+    current = sample;
+    selected = sample.objects.findIndex(matches);
+    draw();
+  }
+  $('play').onclick = () => video.paused ? video.play().catch(() => { $('status').textContent = 'Видео не воспроизводится'; }) : video.pause();
+  let playbackFrame = 0;
+  function refresh() {
+    playbackFrame = 0;
+    tick();
+    paint();
+    if (!video.paused && !video.ended) playbackFrame = requestAnimationFrame(refresh);
+  }
+  video.addEventListener('play', () => {
+    $('play').textContent = 'Пауза';
+    if (!playbackFrame) playbackFrame = requestAnimationFrame(refresh);
+  });
+  video.addEventListener('pause', () => { $('play').textContent = 'Смотреть'; paint(); });
+  video.addEventListener('loadedmetadata', () => { $('seek').max = video.duration; tick(); });
+  video.addEventListener('error', () => { $('status').textContent = 'Запись недоступна'; });
+  video.addEventListener('loadeddata', paint);
+  video.addEventListener('seeked', () => { tick(); paint(); });
+  $('seek').oninput = () => { video.currentTime = Number($('seek').value); };
+  new ResizeObserver(paint).observe(canvas);
+
+  try {
+    const response = await fetch('/readings.json');
+    if (!response.ok) throw new Error('Readings unavailable');
+    samples = await response.json();
+    const hasValve = (o) => o.name === 'valve' && o.value;
+    const hasGauge = (o) => o.name === 'gauge' && o.value;
+    const species = (name) => (o) => o.value?.species === name;
+    const speciesScore = (name) => (objects) => Math.max(0, ...objects.filter(species(name)).map((o) => o.confidence));
+    const examples = [
+      ['Красные вентили', hasValve, (objects) => {
+        const valves = objects.filter(hasValve);
+        return valves.length === 3 && objects.filter((o) => o.name === 'assembly').length === 1
+          ? 4 + valves.reduce((sum, o) => sum + o.confidence, 0) : Math.min(valves.length, 3);
+      }],
+      ['Волк', species('wolf'), speciesScore('wolf')],
+      ['Олень', species('deer'), speciesScore('deer')],
+      ['Манометр и знак', hasGauge, (objects) => Number(objects.some(hasGauge)) *
+        (1 + Number(objects.some((o) => o.name === 'aruco' && o.value)))],
+    ];
+    let opening;
+    for (const [title, matches, score] of examples) {
+      const best = samples.reduce((top, sample) => {
+        const value = score(distinct(sample.objects).map(({ object }) => object));
+        return value > top.value ? { sample, value } : top;
+      }, { value: 0 });
+      if (!best.sample) continue;
+      button(`${title} · ${clock(best.sample.time)}`, () => jump(best.sample, matches), $('samples'));
+      opening ??= () => jump(best.sample, matches);
+    }
+    if (video.readyState) opening?.();
+    else video.addEventListener('loadedmetadata', () => opening?.(), { once: true });
+    draw();
+  } catch {
+    $('status').textContent = 'Результаты распознавания недоступны';
+  }
+</script>
+</html>

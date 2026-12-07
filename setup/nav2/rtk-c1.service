@@ -1,0 +1,19 @@
+[Unit]
+Description=RTK real RPLIDAR C1 LaserScan (not connected to simulation)
+After=network.target
+
+[Service]
+Type=simple
+User=rtk
+Environment=ROS_DOMAIN_ID=42
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; source /home/rtk/rtkbot/ros2_ws_lyrical/install/local_setup.sh; exec python3 /home/rtk/rtkbot/ros_robot/lidar_startup.py --launch-c1'
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGINT
+TimeoutStopSec=15
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

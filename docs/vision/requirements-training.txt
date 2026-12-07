@@ -1,0 +1,4 @@
+ultralytics==8.4.193
+torch==2.9.1
+torchvision==0.24.1
+av==16.1.0

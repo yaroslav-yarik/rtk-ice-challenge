@@ -1,0 +1,15 @@
+[Unit]
+Description=Onboard snow field route
+After=network.target rtk-s1-driver.service
+
+[Service]
+User=rtk
+Environment=HOME=/home/rtk
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+Environment=CYCLONEDDS_URI=file:///home/rtk/rtkbot/web/cyclonedds.xml
+ExecStart=/bin/bash -c 'source /opt/ros/lyrical/setup.bash; exec python3 "$HOME/rtkbot/private/snow-route/snow_route.py"'
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
