@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title description">
+  <title id="title">Ледяной вызов</title>
+  <desc id="description">Условная схема снежного робота, четырёх точек инспекции и ледяного участка.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#08152b"/>
+      <stop offset="1" stop-color="#123d59"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="1" y2="1">
+      <stop stop-color="#81def3"/>
+      <stop offset="1" stop-color="#287caa"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="430" rx="28" fill="url(#background)"/>
+  <path d="M1 360L520 430M1 385L310 430M50 0l588 88M210 0l460 70" fill="none" stroke="#74c9e8" stroke-opacity=".16"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="68" y="126" fill="#87e2f5" font-size="21" font-weight="650" letter-spacing="3">КУБОК РТК · ВЫСШАЯ ЛИГА</text>
+    <text x="65" y="214" fill="#f3fbff" font-size="68" font-weight="750">Ледяной вызов</text>
+    <text x="69" y="272" fill="#c6dce9" font-size="26">Робот для уборки снега</text>
+    <text x="69" y="308" fill="#c6dce9" font-size="26">и инспекции арматуры</text>
+  </g>
+  <g transform="translate(831 56)">
+    <rect x="-20" y="-20" width="352" height="352" rx="24" fill="#1e5b76" opacity=".42"/>
+    <rect width="312" height="312" rx="9" fill="#102a43" stroke="#69adca" stroke-width="2"/>
+    <rect x="156" y="78" width="156" height="156" fill="url(#ice)" opacity=".8"/>
+    <path d="M78 0v312M156 0v312M234 0v312M0 78h312M0 156h312M0 234h312" fill="none" stroke="#c4eaf5" opacity=".35"/>
+    <path d="M40 271H117V193H40V39H271V271H195" fill="none" stroke="#9ce7f4" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 9"/>
+    <g fill="#e1faff" stroke="#185773" stroke-width="4">
+      <circle cx="40" cy="39" r="13"/>
+      <circle cx="271" cy="39" r="13"/>
+      <circle cx="40" cy="193" r="13"/>
+      <circle cx="271" cy="271" r="13"/>
+    </g>
+    <g transform="translate(117 222)">
+      <rect x="-25" y="-24" width="13" height="16" rx="3" fill="#082135"/>
+      <rect x="12" y="-24" width="13" height="16" rx="3" fill="#082135"/>
+      <rect x="-25" y="8" width="13" height="16" rx="3" fill="#082135"/>
+      <rect x="12" y="8" width="13" height="16" rx="3" fill="#082135"/>
+      <rect x="-18" y="-26" width="36" height="52" rx="8" fill="#d2f0f7"/>
+      <circle cy="-5" r="9" fill="#24698b"/>
+      <path d="M-21-26h42" stroke="#75e8df" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="1142" y="398" fill="#accedd" text-anchor="end" font-family="system-ui, sans-serif" font-size="15">УСЛОВНАЯ СХЕМА</text>
+</svg>
